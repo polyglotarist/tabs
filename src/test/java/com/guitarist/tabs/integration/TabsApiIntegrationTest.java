@@ -89,6 +89,13 @@ class TabsApiIntegrationTest {
                 .andExpect(jsonPath("$", hasSize(3)));
     }
 
+    @Test
+    void healthEndpoint_isUp() throws Exception {
+        mvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+    }
+
     private String idOf(String title) throws Exception {
         String body = mvc.perform(get("/api/songs").param("title", title))
                 .andReturn().getResponse().getContentAsString();
