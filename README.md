@@ -1,10 +1,11 @@
-# Tabs — Guitar Tab & Chord Transposition API
+# Tabs — Guitar Songbook with Chord Transposition
 
 [![CI](https://github.com/polyglotarist/tabs/actions/workflows/ci.yml/badge.svg)](https://github.com/polyglotarist/tabs/actions/workflows/ci.yml)
 
-A Spring Boot REST API for browsing guitar tabs and chord sheets, inspired by Ultimate Guitar. Supports full CRUD on songs and artists, search, and on-the-fly chord transposition with sharp/flat spelling and slash-chord support.
+A full-stack songbook: a Spring Boot REST API and a React front end for chord charts. Browse and search songs, read chords placed over the lyrics with chord diagrams, transpose to any key with one click, auto-scroll while you play, and add or edit songs with a live preview.
 
 ## Tech Stack
+- **Front end:** React 19, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS, Vitest + Testing Library
 - Java 21, Spring Boot 4.1.1, Spring Data JPA, Spring Web
 - PostgreSQL 16 (Dockerized for local dev)
 - Flyway for versioned schema migrations
@@ -21,6 +22,16 @@ The standout piece of this project is `TransposeService` — a chromatic-scale t
 - Handles enharmonic spellings (`Cb`, `E#`) and transposes the song key too
 - Is covered by 23 unit tests, including parameterized edge-case tests for chromatic wraparound
 
+## Front end
+| Page | What it does |
+|------|--------------|
+| Songbook (`/`) | Search by title or artist, filter by difficulty, song cards with key, tempo and chords used |
+| Song (`/songs/:id`) | Chords over lyrics, transpose ±semitones (server-side), sharps/flats, text size, auto-scroll, SVG chord diagrams |
+| Editor (`/songs/new`, `/songs/:id/edit`) | Form with live chord-chart preview and field errors from the API; create an artist inline |
+| Artists (`/artists`, `/artists/:id`) | Artist list with song counts, add artist, artist page with their songs |
+
+In production the React build is bundled into the Spring Boot jar, so one container serves both the app and `/api`.
+
 ## Running Locally
 **Everything in Docker** (app + PostgreSQL):
 ```bash
@@ -31,8 +42,11 @@ DB_PORT=5433 docker compose up --build   # if another Postgres already uses 5432
 **App from the IDE or terminal**, database in Docker:
 ```bash
 docker compose up -d db
-./mvnw spring-boot:run             # "local" profile: SQL logging on
+./mvnw spring-boot:run             # API on :8080, "local" profile: SQL logging on
+cd frontend && npm install && npm run dev   # React on http://localhost:5173, proxies /api to :8080
 ```
+
+**Front-end checks:** `cd frontend && npm run lint && npm run typecheck && npm test`
 
 - API docs: `http://localhost:8080/swagger-ui.html`
 - Health: `http://localhost:8080/actuator/health`
