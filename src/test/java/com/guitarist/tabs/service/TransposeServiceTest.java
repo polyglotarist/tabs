@@ -105,4 +105,23 @@ class TransposeServiceTest {
     void transposeChord_notAChord_returnedUnchanged() {
         assertThat(transposeService.transposeChord("N.C.", 3, false)).isEqualTo("N.C.");
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"Bridge", "Chorus", "Verse 1", "Ending", "Am riff"})
+    void transposeChord_sectionLabels_leftAlone(String label) {
+        assertThat(transposeService.transposeChord(label, 2, false)).isEqualTo(label);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "Csus4, 2, Dsus4",
+            "Gadd9, 2, Aadd9",
+            "Bdim7, 1, Cdim7",
+            "C7(b9), 2, D7(b9)",
+            "Fm7b5, 2, Gm7b5",
+            "E+, 1, F+"
+    })
+    void transposeChord_extendedQualities_preserved(String input, int semitones, String expected) {
+        assertThat(transposeService.transposeChord(input, semitones, false)).isEqualTo(expected);
+    }
 }
