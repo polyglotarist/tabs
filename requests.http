@@ -15,7 +15,7 @@ POST http://localhost:8080/api/songs
 Content-Type: application/json
 
 {
-  "artist": { "id": 1 },
+  "artistId": 1,
   "title": "Roads We Used to Know",
   "originalKey": "G",
   "capo": 0,
@@ -38,3 +38,18 @@ GET http://localhost:8080/api/songs?title=roads
 
 ### 8. Search songs by artist name
 GET http://localhost:8080/api/songs?artist=weather
+
+### 9. Songs by one artist
+GET http://localhost:8080/api/artists/1/songs
+
+### 10. Chord diagrams for the chords in a song
+GET http://localhost:8080/api/chords?names=G,D,Em,C
+
+### 11. Validation error (400 with a field list)
+POST http://localhost:8080/api/songs
+Content-Type: application/json
+
+{ "title": "", "originalKey": "H" }
+
+### 12. Missing song (404 problem response, no stack trace)
+GET http://localhost:8080/api/songs/9999
