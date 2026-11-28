@@ -29,7 +29,6 @@ public class Song {
 
     private String difficulty;
 
-    @Lob
     @Column(columnDefinition = "TEXT")
     private String body;
 }
