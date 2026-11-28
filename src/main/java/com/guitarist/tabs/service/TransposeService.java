@@ -13,8 +13,9 @@ public class TransposeService {
     private static final String[] FLAT_SCALE =
             {"C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"};
 
+    /** Root, optional accidental, a real chord quality (so "[Bridge]" is not a chord), optional slash bass. */
     private static final Pattern CHORD_PATTERN =
-            Pattern.compile("^([A-G])(#|b)?([^/\\s]*)(/([A-G])(#|b)?)?$");
+            Pattern.compile("^([A-G])(#|b)?((?:maj|min|m|dim|aug|sus|add|M|[0-9]|\\+|°|ø|b|#|-|\\(|\\))*)(/([A-G])(#|b)?)?$");
 
     private static final Pattern BRACKET_PATTERN =
             Pattern.compile("\\[([^\\]]+)]");
