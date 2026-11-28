@@ -22,9 +22,22 @@ The standout piece of this project is `TransposeService` — a chromatic-scale t
 - Is covered by 23 unit tests, including parameterized edge-case tests for chromatic wraparound
 
 ## Running Locally
-1. `docker run --name tabs-db -e POSTGRES_PASSWORD=devpass -e POSTGRES_DB=tabs -p 5432:5432 -d postgres:16`
-2. `./mvnw spring-boot:run`
-3. API docs: `http://localhost:8080/swagger-ui.html`
+**Everything in Docker** (app + PostgreSQL):
+```bash
+docker compose up --build          # http://localhost:8080
+DB_PORT=5433 docker compose up --build   # if another Postgres already uses 5432
+```
+
+**App from the IDE or terminal**, database in Docker:
+```bash
+docker compose up -d db
+./mvnw spring-boot:run             # "local" profile: SQL logging on
+```
+
+- API docs: `http://localhost:8080/swagger-ui.html`
+- Health: `http://localhost:8080/actuator/health`
+
+**Profiles:** `local` (default) logs SQL; `prod` (set in the Docker image) reads `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` from the environment with no defaults.
 
 ## API Overview
 | Method | Endpoint | Description |
