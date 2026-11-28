@@ -58,12 +58,19 @@ public class TransposeService {
         return scale[newIndex];
     }
 
+    /** Semitone index of a note; also handles enharmonic spellings like Cb, Fb, E# and B#. */
     private int indexOf(String note) {
-        for (int i = 0; i < SHARP_SCALE.length; i++) {
-            if (SHARP_SCALE[i].equals(note) || FLAT_SCALE[i].equals(note)) {
-                return i;
-            }
-        }
-        throw new IllegalArgumentException("Unknown note: " + note);
+        int natural = switch (note.charAt(0)) {
+            case 'C' -> 0;
+            case 'D' -> 2;
+            case 'E' -> 4;
+            case 'F' -> 5;
+            case 'G' -> 7;
+            case 'A' -> 9;
+            case 'B' -> 11;
+            default -> throw new IllegalArgumentException("Unknown note: " + note);
+        };
+        int accidental = note.length() == 1 ? 0 : (note.charAt(1) == '#' ? 1 : -1);
+        return Math.floorMod(natural + accidental, 12);
     }
 }

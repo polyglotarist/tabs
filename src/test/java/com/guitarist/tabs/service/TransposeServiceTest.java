@@ -88,4 +88,21 @@ class TransposeServiceTest {
     void transposeBody_emptyBody_returnsEmptyString() {
         assertThat(transposeService.transposeBody("", 2, false)).isEqualTo("");
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "Cb, 1, false, C",
+            "Fb, 1, false, F",
+            "E#, 0, false, F",
+            "B#m, 2, false, Dm",
+            "Bb/Cb, 2, true, C/Db"
+    })
+    void transposeChord_enharmonicSpellings_doNotCrash(String input, int semitones, boolean useFlats, String expected) {
+        assertThat(transposeService.transposeChord(input, semitones, useFlats)).isEqualTo(expected);
+    }
+
+    @Test
+    void transposeChord_notAChord_returnedUnchanged() {
+        assertThat(transposeService.transposeChord("N.C.", 3, false)).isEqualTo("N.C.");
+    }
 }

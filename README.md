@@ -18,7 +18,8 @@ The standout piece of this project is `TransposeService` — a chromatic-scale t
 - Supports both sharp and flat spelling (`F#` vs `Gb`)
 - Handles slash chords (`D/F#` → `E/G#`)
 - Preserves chord quality (`Em7`, `Cmaj7`, `Bsus4`, etc.)
-- Is covered by 17 unit tests, including parameterized edge-case tests for chromatic wraparound
+- Handles enharmonic spellings (`Cb`, `E#`) and transposes the song key too
+- Is covered by 23 unit tests, including parameterized edge-case tests for chromatic wraparound
 
 ## Running Locally
 1. `docker run --name tabs-db -e POSTGRES_PASSWORD=devpass -e POSTGRES_DB=tabs -p 5432:5432 -d postgres:16`
@@ -35,3 +36,7 @@ The standout piece of this project is `TransposeService` — a chromatic-scale t
 | DELETE | `/api/songs/{id}` | Delete a song |
 | GET | `/api/songs/{id}/transpose?semitones=2&useFlats=false` | Transpose a song's chords |
 | GET/POST/PUT/DELETE | `/api/artists...` | Same CRUD pattern for artists |
+| GET | `/api/artists/{id}/songs` | Songs by one artist |
+| GET | `/api/chords?names=G,Em7,C` | Chord diagrams (frets and fingers); omit `names` for all |
+
+Errors use RFC 9457 problem responses: `404` for a missing id, `400` with an `errors` map for invalid input, `409` for a duplicate artist or deleting an artist that still has songs.
