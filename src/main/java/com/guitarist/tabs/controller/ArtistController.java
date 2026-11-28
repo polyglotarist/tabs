@@ -1,13 +1,27 @@
 package com.guitarist.tabs.controller;
 
-import com.guitarist.tabs.entity.Artist;
-import com.guitarist.tabs.service.ArtistService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.guitarist.tabs.dto.ArtistRequest;
+import com.guitarist.tabs.dto.ArtistResponse;
+import com.guitarist.tabs.dto.SongResponse;
+import com.guitarist.tabs.service.ArtistService;
+import com.guitarist.tabs.service.SongService;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/artists")
@@ -15,9 +29,10 @@ import java.util.List;
 public class ArtistController {
 
     private final ArtistService artistService;
+    private final SongService songService;
 
     @GetMapping
-    public List<Artist> getAll(@RequestParam(required = false) String search) {
+    public List<ArtistResponse> getAll(@RequestParam(required = false) String search) {
         if (search != null && !search.isBlank()) {
             return artistService.search(search);
         }
@@ -25,24 +40,29 @@ public class ArtistController {
     }
 
     @GetMapping("/{id}")
-    public Artist getById(@PathVariable Long id) {
+    public ArtistResponse getById(@PathVariable Long id) {
         return artistService.findById(id);
     }
 
+    @GetMapping("/{id}/songs")
+    public List<SongResponse> getSongs(@PathVariable Long id) {
+        return songService.findByArtistId(id);
+    }
+
     @PostMapping
-    public ResponseEntity<Artist> create(@RequestBody Artist artist) {
-        Artist created = artistService.create(artist);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    @ResponseStatus(HttpStatus.CREATED)
+    public ArtistResponse create(@Valid @RequestBody ArtistRequest request) {
+        return artistService.create(request);
     }
 
     @PutMapping("/{id}")
-    public Artist update(@PathVariable Long id, @RequestBody Artist artist) {
-        return artistService.update(id, artist);
+    public ArtistResponse update(@PathVariable Long id, @Valid @RequestBody ArtistRequest request) {
+        return artistService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
         artistService.delete(id);
-        return ResponseEntity.noContent().build();
     }
 }
