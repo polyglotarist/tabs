@@ -38,3 +38,6 @@ jobs:
         env:
           DB_USERNAME: postgres
           DB_PASSWORD: devpass
+
+      - name: Build Docker image
+        run: docker build -t tabs:${{ github.sha }} .
