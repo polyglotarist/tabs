@@ -16,8 +16,12 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.guitarist.tabs.dto.ChordShapeResponse;
 import com.guitarist.tabs.service.ChordShapeService;
+import org.springframework.context.annotation.Import;
+import com.guitarist.tabs.config.JwtConfig;
+import com.guitarist.tabs.config.SecurityConfig;
 
 @WebMvcTest(ChordShapeController.class)
+@Import({SecurityConfig.class, JwtConfig.class})
 class ChordShapeControllerTest {
 
     private static final ChordShapeResponse C = new ChordShapeResponse(1L, "C", "guitar", "x32010", "032010");

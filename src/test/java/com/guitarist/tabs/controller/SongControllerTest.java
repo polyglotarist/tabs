@@ -31,8 +31,15 @@ import com.guitarist.tabs.dto.SongResponse;
 import com.guitarist.tabs.dto.TransposeResponse;
 import com.guitarist.tabs.exception.NotFoundException;
 import com.guitarist.tabs.service.SongService;
+import org.springframework.context.annotation.Import;
+import com.guitarist.tabs.config.JwtConfig;
+import com.guitarist.tabs.config.SecurityConfig;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 
 @WebMvcTest(SongController.class)
+@Import({SecurityConfig.class, JwtConfig.class})
+@WithMockUser
 class SongControllerTest {
 
     private static final SongResponse HEART_OF_GOLD =
@@ -168,5 +175,28 @@ class SongControllerTest {
     @Test
     void transpose_missingSemitones_returns400() throws Exception {
         mvc.perform(get("/api/songs/1/transpose")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void writes_whenSignedOut_return401Problem_andNeverReachTheService() throws Exception {
+        mvc.perform(post("/api/songs").contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.title").value("Sign-in required"));
+        mvc.perform(put("/api/songs/1").contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(delete("/api/songs/1")).andExpect(status().isUnauthorized());
+
+        verify(songService, never()).create(any());
+        verify(songService, never()).update(anyLong(), any());
+        verify(songService, never()).delete(anyLong());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void reads_whenSignedOut_stillWork() throws Exception {
+        given(songService.findAll()).willReturn(List.of(HEART_OF_GOLD));
+
+        mvc.perform(get("/api/songs")).andExpect(status().isOk());
     }
 }

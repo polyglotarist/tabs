@@ -1,4 +1,5 @@
-import type { Artist, ArtistInput, ChordShape, Problem, Song, SongInput, Transposed } from './types'
+import { clearSession, getSession } from '../lib/session'
+import type { Artist, ArtistInput, AuthResponse, ChordShape, Credentials, Problem, Registration, Song, SongInput, Transposed, User } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -12,10 +13,17 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getSession()?.token
   const res = await fetch(path, {
     ...init,
-    headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}) },
+    headers: {
+      Accept: 'application/json',
+      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
   })
+  // the token expired or was revoked: sign out so the UI asks again
+  if (res.status === 401 && token) clearSession()
   if (!res.ok) {
     let problem: Problem = { status: res.status }
     try {
@@ -31,6 +39,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const json = (body: unknown) => JSON.stringify(body)
 
 export const api = {
+  login: (input: Credentials) => request<AuthResponse>('/api/auth/login', { method: 'POST', body: json(input) }),
+  register: (input: Registration) =>
+    request<AuthResponse>('/api/auth/register', { method: 'POST', body: json(input) }),
+  me: () => request<User>('/api/auth/me'),
+
   songs: () => request<Song[]>('/api/songs'),
   song: (id: number) => request<Song>(`/api/songs/${id}`),
   createSong: (input: SongInput) => request<Song>('/api/songs', { method: 'POST', body: json(input) }),

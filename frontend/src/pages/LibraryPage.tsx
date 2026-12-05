@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import { SignedIn } from '../components/RequireAuth'
 import { useSongs } from '../api/hooks'
 import type { Difficulty, Song } from '../api/types'
 import { DifficultyBadge, KeyBadge } from '../components/DifficultyBadge'
@@ -69,9 +70,11 @@ export function LibraryPage() {
         <ErrorState error={error} />
       ) : filtered.length === 0 ? (
         <Empty title={songs.length ? 'No songs match' : 'Your songbook is empty'}>
-          <Link to="/songs/new" className="btn btn-primary">
-            Add a song
-          </Link>
+          <SignedIn>
+            <Link to="/songs/new" className="btn btn-primary">
+              Add a song
+            </Link>
+          </SignedIn>
         </Empty>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -27,8 +27,15 @@ import com.guitarist.tabs.dto.ArtistResponse;
 import com.guitarist.tabs.dto.SongResponse;
 import com.guitarist.tabs.service.ArtistService;
 import com.guitarist.tabs.service.SongService;
+import org.springframework.context.annotation.Import;
+import com.guitarist.tabs.config.JwtConfig;
+import com.guitarist.tabs.config.SecurityConfig;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 
 @WebMvcTest(ArtistController.class)
+@Import({SecurityConfig.class, JwtConfig.class})
+@WithMockUser
 class ArtistControllerTest {
 
     private static final ArtistResponse NEIL = new ArtistResponse(1L, "Neil Young", "Canadian");
@@ -123,5 +130,13 @@ class ArtistControllerTest {
     @Test
     void delete_returns204() throws Exception {
         mvc.perform(delete("/api/artists/2")).andExpect(status().isNoContent());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void writes_whenSignedOut_return401() throws Exception {
+        mvc.perform(post("/api/artists").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Joni Mitchell\"}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(delete("/api/artists/2")).andExpect(status().isUnauthorized());
     }
 }

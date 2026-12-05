@@ -6,6 +6,7 @@ import type { Difficulty, Song, SongInput } from '../api/types'
 import { ChordSheet } from '../components/ChordSheet'
 import { ErrorState, Loading } from '../components/States'
 import { KEYS } from '../lib/chordsheet'
+import { Field } from '../components/Field'
 
 const EMPTY: SongInput = {
   artistId: null,
@@ -192,20 +193,5 @@ function SongForm({ id, song }: { id?: number; song?: Song }) {
         </section>
       </form>
     </>
-  )
-}
-
-function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="label">{label}</span>
-      {children}
-      {hint && !error && <span className="mt-1 block text-xs text-stone-500">{hint}</span>}
-      {error && (
-        <span className="mt-1 block text-xs text-red-300" role="alert">
-          {label} {error}
-        </span>
-      )}
-    </label>
   )
 }
