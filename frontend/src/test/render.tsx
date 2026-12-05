@@ -3,6 +3,7 @@ import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { vi } from 'vitest'
 import { routes } from '../App'
+import { saveSession } from '../lib/session'
 
 /** Renders the real app routes at `path` with a fresh query cache. */
 export function renderAt(path: string) {
@@ -29,4 +30,9 @@ export function mockApi(handler: Handler) {
   })
   vi.stubGlobal('fetch', fn)
   return fn
+}
+
+/** Starts the test signed in as a demo user. */
+export function signIn(token = 'test-token') {
+  saveSession({ token, expiresInSeconds: 3600, user: { id: 1, email: 'player@example.com', displayName: 'Test Player' } })
 }

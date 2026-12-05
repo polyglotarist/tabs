@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useChordShapes, useDeleteSong, useSong, useTranspose } from '../api/hooks'
+import { SignedIn } from '../components/RequireAuth'
 import { ChordDiagram } from '../components/ChordDiagram'
 import { ChordSheet } from '../components/ChordSheet'
 import { ConfirmDialog } from '../components/ConfirmDialog'
@@ -61,12 +62,14 @@ export function SongPage() {
           </div>
         </div>
         <div className="flex gap-2 print:hidden">
-          <Link to={`/songs/${id}/edit`} className="btn">
-            Edit
-          </Link>
-          <button className="btn btn-danger" onClick={() => setConfirm(true)}>
-            Delete
-          </button>
+          <SignedIn>
+            <Link to={`/songs/${id}/edit`} className="btn">
+              Edit
+            </Link>
+            <button className="btn btn-danger" onClick={() => setConfirm(true)}>
+              Delete
+            </button>
+          </SignedIn>
         </div>
       </header>
 

@@ -1,4 +1,6 @@
-import { NavLink, Outlet, Link } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { NavLink, Outlet, Link, useLocation } from 'react-router'
+import { clearSession, useSession } from '../lib/session'
 
 const nav = ({ isActive }: { isActive: boolean }) =>
   `rounded-lg px-3 py-1.5 text-sm font-medium transition ${
@@ -6,6 +8,10 @@ const nav = ({ isActive }: { isActive: boolean }) =>
   }`
 
 export function Layout() {
+  const session = useSession()
+  const location = useLocation()
+  const qc = useQueryClient()
+
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 border-b border-line/80 bg-ink/75 backdrop-blur-md print:hidden">
@@ -22,10 +28,33 @@ export function Layout() {
               Artists
             </NavLink>
           </nav>
-          <Link to="/songs/new" className="btn btn-primary ml-auto" aria-label="New song">
-            <span aria-hidden>＋</span>
-            <span className="hidden sm:inline">New song</span>
-          </Link>
+          {session ? (
+            <div className="ml-auto flex items-center gap-2">
+              <Link to="/songs/new" className="btn btn-primary" aria-label="New song">
+                <span aria-hidden>＋</span>
+                <span className="hidden sm:inline">New song</span>
+              </Link>
+              <span className="hidden max-w-40 truncate text-sm text-muted md:inline" title={session.user.email}>
+                {session.user.displayName}
+              </span>
+              <button
+                className="btn"
+                onClick={() => {
+                  clearSession()
+                  qc.clear()
+                }}
+              >
+                Sign out
+              </button>
+            </div>
+          ) : (
+            location.pathname !== '/signin' &&
+            location.pathname !== '/register' && (
+              <Link to="/signin" state={{ from: location.pathname }} className="btn ml-auto">
+                Sign in
+              </Link>
+            )
+          )}
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">

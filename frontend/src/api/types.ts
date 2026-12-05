@@ -58,3 +58,24 @@ export interface Problem {
   detail?: string
   errors?: Record<string, string>
 }
+
+export interface User {
+  id: number
+  email: string
+  displayName: string
+}
+
+export interface AuthResponse {
+  token: string
+  expiresInSeconds: number
+  user: User
+}
+
+export interface Credentials {
+  email: string
+  password: string
+}
+
+export interface Registration extends Credentials {
+  displayName: string
+}

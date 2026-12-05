@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useArtist, useArtistSongs, useDeleteArtist } from '../api/hooks'
+import { SignedIn } from '../components/RequireAuth'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { DifficultyBadge, KeyBadge } from '../components/DifficultyBadge'
 import { Empty, ErrorState, Loading } from '../components/States'
@@ -31,9 +32,11 @@ export function ArtistPage() {
           <h1 className="text-4xl font-bold tracking-tight">{a.name}</h1>
           {a.bio && <p className="mt-2 max-w-2xl text-muted">{a.bio}</p>}
         </div>
-        <button className="btn btn-danger self-start sm:self-center" onClick={() => setConfirm(true)}>
-          Delete artist
-        </button>
+        <SignedIn>
+          <button className="btn btn-danger self-start sm:self-center" onClick={() => setConfirm(true)}>
+            Delete artist
+          </button>
+        </SignedIn>
       </header>
 
       <h2 className="label mt-10">Songs</h2>
@@ -41,9 +44,11 @@ export function ArtistPage() {
         <Loading />
       ) : !hasSongs ? (
         <Empty title="No songs by this artist yet">
-          <Link to="/songs/new" className="btn btn-primary">
-            Add a song
-          </Link>
+          <SignedIn>
+            <Link to="/songs/new" className="btn btn-primary">
+              Add a song
+            </Link>
+          </SignedIn>
         </Empty>
       ) : (
         <ul className="card divide-y divide-line">

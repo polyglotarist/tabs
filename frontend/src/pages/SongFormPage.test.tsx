@@ -1,10 +1,12 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { traditional } from '../test/fixtures'
-import { mockApi, renderAt } from '../test/render'
+import { mockApi, renderAt, signIn } from '../test/render'
 
 describe('SongFormPage', () => {
+  beforeEach(() => signIn())
+
   it('shows field errors returned by the API', async () => {
     mockApi((url, init) => {
       if (url === '/api/artists') return { body: [traditional] }
