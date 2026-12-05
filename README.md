@@ -51,19 +51,24 @@ cd frontend && npm install && npm run dev   # React on http://localhost:5173, pr
 - API docs: `http://localhost:8080/swagger-ui.html`
 - Health: `http://localhost:8080/actuator/health`
 
-**Profiles:** `local` (default) logs SQL; `prod` (set in the Docker image) reads `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` from the environment with no defaults.
+**Profiles:** `local` (default) logs SQL; `prod` (set in the Docker image) reads `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `APP_JWT_SECRET` (a base64 key of 32+ bytes: `openssl rand -base64 32`) from the environment with no defaults.
 
 ## API Overview
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/api/songs` | List/search songs by title or artist |
 | GET | `/api/songs/{id}` | Get a song |
-| POST | `/api/songs` | Create a song |
-| PUT | `/api/songs/{id}` | Update a song |
-| DELETE | `/api/songs/{id}` | Delete a song |
+| POST | `/api/songs` | Create a song 🔒 |
+| PUT | `/api/songs/{id}` | Update a song 🔒 |
+| DELETE | `/api/songs/{id}` | Delete a song 🔒 |
 | GET | `/api/songs/{id}/transpose?semitones=2&useFlats=false` | Transpose a song's chords |
-| GET/POST/PUT/DELETE | `/api/artists...` | Same CRUD pattern for artists |
+| GET/POST/PUT/DELETE | `/api/artists...` | Same CRUD pattern for artists (writes 🔒) |
 | GET | `/api/artists/{id}/songs` | Songs by one artist |
 | GET | `/api/chords?names=G,Em7,C` | Chord diagrams (frets and fingers); omit `names` for all |
+| POST | `/api/auth/register` | Create an account (`email`, `password` ≥ 8 chars, `displayName`) and sign in |
+| POST | `/api/auth/login` | Sign in; returns `{ token, expiresInSeconds, user }` |
+| GET | `/api/auth/me` | The signed-in user 🔒 |
+
+**Sign-in:** reading and transposing are public. 🔒 endpoints need `Authorization: Bearer <token>` from register or login (an HS256 JWT valid for 12 hours); without one they return `401`. Passwords are stored as BCrypt hashes. In the web app, the New song, Edit and Delete controls appear only after signing in.
 
 Errors use RFC 9457 problem responses: `404` for a missing id, `400` with an `errors` map for invalid input, `409` for a duplicate artist or deleting an artist that still has songs.
