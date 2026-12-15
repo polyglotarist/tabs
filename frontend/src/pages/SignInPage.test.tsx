@@ -43,6 +43,31 @@ describe('sign-in', () => {
     expect(getSession()).toBeNull()
   })
 
+  it('on the public demo, says so and signs in with one tap', async () => {
+    const fetchMock = mockApi((url) => {
+      if (url === '/api/demo-info') return { body: { demo: true, nextResetAt: new Date(Date.now() + 5 * 3_600_000).toISOString() } }
+      if (url === '/api/auth/login') return { body: auth }
+      return { body: [] }
+    })
+    const user = userEvent.setup()
+    renderAt('/signin')
+
+    await user.click(await screen.findByRole('button', { name: 'Try it as a demo player' }))
+    await waitFor(() => expect(getSession()?.user.displayName).toBe('Joni'))
+    const login = fetchMock.mock.calls.find(([u]) => u === '/api/auth/login')!
+    expect(JSON.parse(login[1]!.body as string)).toEqual({ email: 'demo@tabs.test', password: 'strum-along' })
+    expect(screen.getByRole('note')).toHaveTextContent('Resets in 5 hours')
+  })
+
+  it('outside the demo there is no banner and no demo button', async () => {
+    mockApi((url) => ({ body: url === '/api/demo-info' ? { demo: false, nextResetAt: null } : [] }))
+    renderAt('/signin')
+
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /demo/ })).not.toBeInTheDocument()
+  })
+
   it('creates an account, showing field errors from the API first', async () => {
     let attempts = 0
     mockApi((url) => {

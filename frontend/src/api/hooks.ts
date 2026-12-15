@@ -12,6 +12,10 @@ export const keys = {
   chords: (names: string[]) => ['chords', [...names].sort().join(',')] as const,
 }
 
+/** Whether this is the public demo. Asked once; a failure just means "not the demo". */
+export const useDemoInfo = () =>
+  useQuery({ queryKey: ['demo-info'], queryFn: api.demoInfo, staleTime: Infinity, retry: false })
+
 export const useSongs = () => useQuery({ queryKey: keys.songs, queryFn: api.songs })
 export const useSong = (id: number) => useQuery({ queryKey: keys.song(id), queryFn: () => api.song(id) })
 export const useArtists = () => useQuery({ queryKey: keys.artists, queryFn: api.artists })

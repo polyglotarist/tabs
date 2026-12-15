@@ -79,3 +79,9 @@ export interface Credentials {
 export interface Registration extends Credentials {
   displayName: string
 }
+
+export interface DemoInfo {
+  demo: boolean
+  /** ISO instant; only on the public demo. */
+  nextResetAt: string | null
+}

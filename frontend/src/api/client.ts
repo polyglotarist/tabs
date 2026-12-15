@@ -1,5 +1,5 @@
 import { clearSession, getSession } from '../lib/session'
-import type { Artist, ArtistInput, AuthResponse, ChordShape, Credentials, Problem, Registration, Song, SongInput, Transposed, User } from './types'
+import type { Artist, ArtistInput, AuthResponse, ChordShape, Credentials, DemoInfo, Problem, Registration, Song, SongInput, Transposed, User } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -43,6 +43,8 @@ export const api = {
   register: (input: Registration) =>
     request<AuthResponse>('/api/auth/register', { method: 'POST', body: json(input) }),
   me: () => request<User>('/api/auth/me'),
+
+  demoInfo: () => request<DemoInfo>('/api/demo-info'),
 
   songs: () => request<Song[]>('/api/songs'),
   song: (id: number) => request<Song>(`/api/songs/${id}`),
