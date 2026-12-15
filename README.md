@@ -53,6 +53,22 @@ cd frontend && npm install && npm run dev   # React on http://localhost:5173, pr
 
 **Profiles:** `local` (default) logs SQL; `prod` (set in the Docker image) reads `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `APP_JWT_SECRET` (a base64 key of 32+ bytes: `openssl rand -base64 32`) from the environment with no defaults.
 
+## Public demo (Render + Neon)
+The `demo` profile makes a link that is safe to share, hosted free: the Docker image on [Render](https://render.com), the database on [Neon](https://neon.tech).
+
+| Guardrail | How |
+|---|---|
+| Public-domain songs only | `db/demo/R__demo_songbook.sql` swaps the sample songs that are under copyright for traditional ones |
+| One-tap sign-in | A shared demo account on the sign-in page, so visitors can try adding and editing |
+| Daily reset | Once the data is 24 h old (`APP_DEMO_RESET_AFTER`), every table is dropped and the sample songs come back. Checked at start-up and hourly, because free hosts sleep when idle |
+| Banner | Every page says it's a demo and when it resets |
+
+**Set it up (once)**
+1. **Neon:** *New project* `tabs`, Postgres 16, region **AWS US East 1 (N. Virginia)**. Give it a project of its own: the reset drops every table in its database. Use the host **without** `-pooler`.
+2. **Render:** *New* → *Blueprint* → pick this repo. Render reads `render.yaml` and asks for `DB_HOST`, `DB_NAME`, `DB_USERNAME` and `DB_PASSWORD`. *Apply*.
+
+Every merge to `main` redeploys. The free app sleeps after 15 minutes without visitors, and the next visit waits about a minute while it wakes.
+
 ## API Overview
 | Method | Endpoint | Description |
 |--------|----------|-------------|

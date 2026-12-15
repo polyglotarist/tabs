@@ -43,6 +43,13 @@ class TabsApiIntegrationTest {
     }
 
     @Test
+    void apiDocs_load() throws Exception {
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/api/songs']").exists());
+    }
+
+    @Test
     void seededSongs_includeArtistNames() throws Exception {
         mvc.perform(get("/api/songs").param("title", "heart of gold"))
                 .andExpect(status().isOk())

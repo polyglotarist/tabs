@@ -1,12 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError, api } from '../api/client'
+import { useDemoInfo } from '../api/hooks'
+import type { AuthResponse } from '../api/types'
+import { DEMO_LOGIN } from '../lib/demo'
 import { saveSession, useSession } from '../lib/session'
 import { Field } from '../components/Field'
 
 /** Sign in, or create an account when `register` is set. Returns to where the visitor came from. */
 export function SignInPage({ register = false }: { register?: boolean }) {
   const session = useSession()
+  const isDemo = useDemoInfo().data?.demo ?? false
   const navigate = useNavigate()
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/'
 
@@ -19,16 +23,21 @@ export function SignInPage({ register = false }: { register?: boolean }) {
 
   if (session && !busy) return <Navigate to={from} replace />
 
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault()
+    void run(() =>
+      register
+        ? api.register({ displayName: displayName.trim(), email: email.trim(), password })
+        : api.login({ email: email.trim(), password }),
+    )
+  }
+
+  async function run(request: () => Promise<AuthResponse>) {
     setErrors({})
     setFormError(null)
     setBusy(true)
     try {
-      const auth = register
-        ? await api.register({ displayName: displayName.trim(), email: email.trim(), password })
-        : await api.login({ email: email.trim(), password })
-      saveSession(auth)
+      saveSession(await request())
       navigate(from, { replace: true })
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.fieldErrors).length) setErrors(err.fieldErrors)
@@ -74,6 +83,12 @@ export function SignInPage({ register = false }: { register?: boolean }) {
           {busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}
         </button>
       </form>
+
+      {isDemo && (
+        <button className="btn mt-4 w-full justify-center" disabled={busy} onClick={() => void run(() => api.login(DEMO_LOGIN))}>
+          Try it as a demo player
+        </button>
+      )}
 
       <p className="mt-6 text-center text-sm text-muted">
         {register ? 'Already have an account? ' : 'New here? '}
