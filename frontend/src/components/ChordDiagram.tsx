@@ -42,7 +42,8 @@ export function ChordDiagram({ name, frets, fingers, size = 92 }: Props) {
 
   return (
     <figure className="flex flex-col items-center gap-1">
-      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${name} chord: ${frets}`}>
+      {/* overflow: the starting-fret label ("3fr") sticks out on the left */}
+      <svg overflow="visible" width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${name} chord: ${frets}`}>
         {/* nut or starting-fret label */}
         {f.baseFret === 1 ? (
           <rect x={padX - 1} y={top - 3} width={gridW + 2} height={4} rx={1} fill="#e7e5e4" />
