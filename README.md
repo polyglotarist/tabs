@@ -60,6 +60,8 @@ A new database comes with more than 50 songs to play with: gypsy jazz and jazz s
 - **Chord diagrams:** about 200 shapes, with jazz chords (6, 7, maj7, m7, m6, 9, dim7, m7b5, sus4, aug) in every key. A test checks that every starter song has all its diagrams in all 12 keys.
 
 ## Public demo (Render + Neon)
+**Live:** https://tabs-demo-qqge.onrender.com (the first visit can take about a minute while it wakes up)
+
 The `demo` profile makes a link that is safe to share, hosted free: the Docker image on [Render](https://render.com), the database on [Neon](https://neon.tech).
 
 | Guardrail | How |
