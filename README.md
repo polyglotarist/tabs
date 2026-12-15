@@ -53,12 +53,18 @@ cd frontend && npm install && npm run dev   # React on http://localhost:5173, pr
 
 **Profiles:** `local` (default) logs SQL; `prod` (set in the Docker image) reads `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `APP_JWT_SECRET` (a base64 key of 32+ bytes: `openssl rand -base64 32`) from the environment with no defaults.
 
+## Starter songbook
+A new database comes with more than 50 songs to play with: gypsy jazz and jazz standards (Django Reinhardt, Duke Ellington, Louis Armstrong), blues (Bessie Smith, Mississippi John Hurt, Lead Belly), and folk and Americana (Woody Guthrie, the Carter Family, Bob Dylan). They're filed under a well-known player of the song; the last line of each credits who wrote it.
+
+- **Copyright:** every song in `V9__starter_songbook.sql` is traditional or was published in the US in 1930 or earlier, so its words and music are in the US public domain. Other countries may differ. Another year of songs is freed every January 1.
+- **Chord diagrams:** about 200 shapes, with jazz chords (6, 7, maj7, m7, m6, 9, dim7, m7b5, sus4, aug) in every key. A test checks that every starter song has all its diagrams in all 12 keys.
+
 ## Public demo (Render + Neon)
 The `demo` profile makes a link that is safe to share, hosted free: the Docker image on [Render](https://render.com), the database on [Neon](https://neon.tech).
 
 | Guardrail | How |
 |---|---|
-| Public-domain songs only | `db/demo/R__demo_songbook.sql` swaps the sample songs that are under copyright for traditional ones |
+| Public-domain songs only | `db/demo/R__demo_songbook.sql` removes the three sample songs that are under copyright |
 | One-tap sign-in | A shared demo account on the sign-in page, so visitors can try adding and editing |
 | Daily reset | Once the data is 24 h old (`APP_DEMO_RESET_AFTER`), every table is dropped and the sample songs come back. Checked at start-up and hourly, because free hosts sleep when idle |
 | Banner | Every page says it's a demo and when it resets |

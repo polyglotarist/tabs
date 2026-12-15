@@ -50,13 +50,13 @@ class DemoProfileTest {
 
         assertThat(songs.count()).isEqualTo(before);
         assertThat(artists.findAll()).extracting("name")
-                .containsExactlyInAnyOrder("Traditional", "Robert Burns", "Stephen Foster");
+                .contains("Django Reinhardt", "Traditional").doesNotContain("A Visitor");
         signIn().andExpect(status().isOk());
     }
 
     @Test
     void thePublicSongbook_hasOnlyPublicDomainSongs() throws Exception {
-        mvc.perform(get("/api/songs")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(10));
+        mvc.perform(get("/api/songs")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(55));
         for (String title : new String[]{"Heart of Gold", "The Sound of Silence", "Landslide"}) {
             mvc.perform(get("/api/songs").param("title", title)).andExpect(jsonPath("$.length()").value(0));
         }
