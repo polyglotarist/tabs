@@ -92,7 +92,7 @@ function SongForm({ id, song }: { id?: number; song?: Song }) {
       </Link>
       <h1 className="mt-4 text-3xl font-bold tracking-tight">{id ? `Edit “${song?.title}”` : 'New song'}</h1>
 
-      <form onSubmit={submit} className="mt-6 grid gap-6 lg:grid-cols-2" noValidate>
+      <form onSubmit={submit} className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2" noValidate>
         <div className="card flex flex-col gap-4 p-6">
           <Field label="Title" error={errors.title}>
             <input className="input" value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="Song title" required />
