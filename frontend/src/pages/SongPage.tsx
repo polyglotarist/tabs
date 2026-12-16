@@ -75,7 +75,7 @@ export function SongPage() {
 
       {/* Toolbar */}
       <div className="card sticky top-16 z-10 mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 print:hidden">
-        <div className="flex items-center gap-2" aria-label="Transpose">
+        <div className="flex flex-wrap items-center gap-2" aria-label="Transpose">
           <span className="label mb-0">Transpose</span>
           <button className="btn btn-icon" aria-label="Down a semitone" onClick={() => setSemitones((s) => wrap(s - 1))}>
             −

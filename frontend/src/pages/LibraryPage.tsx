@@ -47,7 +47,7 @@ export function LibraryPage() {
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
-          <div className="flex gap-1.5" role="group" aria-label="Filter by difficulty">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by difficulty">
             {LEVELS.map((l) => (
               <button
                 key={l}
@@ -77,7 +77,7 @@ export function LibraryPage() {
           </SignedIn>
         </Empty>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((s) => (
             <li key={s.id}>
               <SongCard song={s} />

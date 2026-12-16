@@ -50,7 +50,7 @@ export function ArtistsPage() {
       </div>
 
       {adding && (
-        <form onSubmit={submit} className="card mb-6 grid gap-3 p-5 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
+        <form onSubmit={submit} className="card mb-6 grid grid-cols-1 gap-3 p-5 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
           <label>
             <span className="label">Name</span>
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
@@ -74,7 +74,7 @@ export function ArtistsPage() {
       {artists.data.length === 0 ? (
         <Empty title="No artists yet" />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {artists.data.map((a) => {
             const n = counts.get(a.id) ?? 0
             return (
